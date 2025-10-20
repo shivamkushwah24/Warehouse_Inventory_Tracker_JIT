@@ -1,14 +1,18 @@
-package com.example.warehouse;
+package com.example.warehouse.persistence;
 
 import java.io.*;
-import java.util.Collection;
+import java.util.Map;
+import com.example.warehouse.model.Product;
+import com.example.warehouse.service.Warehouse;
 
 public class FilePersistence {
-    public static void saveInventory(File file, Collection<Product> products) throws IOException {
+    private static final String FILE_NAME = "inventory.txt";
+
+    
+    public static void saveInventory(File file, Map<String, Product> products) throws IOException {
         try (PrintWriter pw = new PrintWriter(new FileWriter(file))) {
-            for (Product p : products) {
-                pw.printf("%s|%s|%d|%d%n",
-                        p.getId(), p.getName(), p.getQuantity(), p.getReorderThreshold());
+            for (Product p : products.values()) {
+                pw.printf("%s|%s|%d|%d%n", p.getId(), p.getName(), p.getQuantity(), p.getThreshold());
             }
         }
     }
@@ -17,7 +21,7 @@ public class FilePersistence {
         if (!file.exists()) return;
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
-            while((line = br.readLine()) != null) {
+            while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
                 String[] parts = line.split("\\|");
                 if (parts.length != 4) continue;
@@ -25,11 +29,10 @@ public class FilePersistence {
                 String name = parts[1];
                 int qty = Integer.parseInt(parts[2]);
                 int threshold = Integer.parseInt(parts[3]);
-                Product p = new Product(id, name, qty, threshold);
-                try {
-                    warehouse.addProduct(p);
-                } catch (IllegalArgumentException ignored) {}
+                warehouse.addProduct(new Product(id, name, qty, threshold));
             }
+        } catch (NumberFormatException e) {
+            System.err.println("Skipping invalid inventory line: " + e.getMessage());
         }
     }
 }

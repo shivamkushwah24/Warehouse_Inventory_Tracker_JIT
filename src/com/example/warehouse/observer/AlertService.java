@@ -1,8 +1,10 @@
-package com.example.warehouse;
+package com.example.warehouse.observer;
 
-public class ConsoleAlertService implements AlertService {
+import com.example.warehouse.model.Product;
+
+public class AlertService implements StockObserver {
     @Override
-    public void onStockLow(Product product) {
+    public void onLowStock(Product product) {
         System.out.printf("Restock Alert -> Low stock for %s (id=%s) — only %d left!%n",
                 product.getName(), product.getId(), product.getQuantity());
     }
